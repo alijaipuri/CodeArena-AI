@@ -1,0 +1,87 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: codearena_postgres
+    environment:
+      POSTGRES_USER: codearena
+      POSTGRES_PASSWORD: codearena123
+      POSTGRES_DB: codearena_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codearena -d codearena_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - codearena
+
+  redis:
+    image: redis:7-alpine
+    container_name: codearena_redis
+    ports:
+      - "6380:6379"
+    networks:
+      - codearena
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: codearena_backend
+    ports:
+      - "9090:9090"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://codearena:codearena123@postgres:5432/codearena_db
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    networks:
+      - codearena
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: codearena_frontend
+    ports:
+      - "3333:3333"
+    depends_on:
+      - backend
+    networks:
+      - codearena
+    restart: unless-stopped
+
+  seeder:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: codearena_seeder
+    command: python seed_problems.py
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://codearena:codearena123@postgres:5432/codearena_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - codearena
+    restart: "no"
+
+volumes:
+  pgdata:
+
+networks:
+  codearena:
+    driver: bridge

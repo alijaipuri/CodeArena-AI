@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #0d1117;
+  color: #c9d1d9;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #161b22; }
+::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #58a6ff; }
+
+.difficulty-easy   { color: #3fb950; }
+.difficulty-medium { color: #d29922; }
+.difficulty-hard   { color: #f85149; }
+
+.badge-easy   { background: rgba(63,185,80,.15);  color: #3fb950; border: 1px solid rgba(63,185,80,.3);  }
+.badge-medium { background: rgba(210,153,34,.15); color: #d29922; border: 1px solid rgba(210,153,34,.3); }
+.badge-hard   { background: rgba(248,81,73,.15);  color: #f85149; border: 1px solid rgba(248,81,73,.3);  }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(88,166,255,.3); }
+  50%       { box-shadow: 0 0 20px rgba(88,166,255,.7); }
+}
+.glow-pulse { animation: pulse-glow 2s infinite; }
